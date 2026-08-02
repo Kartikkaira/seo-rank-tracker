@@ -3,7 +3,7 @@ const auth = async (req, res, next) => {
     try{
         const authHeader = req.headers.authorization;
 
-        if(!authHeader || !authHeader.startsWidth("Bearer")){
+        if(!authHeader || !authHeader.startsWith("Bearer")){
             return res.status(401).json({success: false, message: "Not authorized, no token"})
         }
 
@@ -14,7 +14,8 @@ const auth = async (req, res, next) => {
         next()
     } catch(error){
         console.error("Auth middleware error:", error.message);
-        return res.status(401).json({success: false, message: "Not authorized, token failed"})
+        return res.status(401).json({success: false, message: 
+            "Not authorized, token failed"})
 
     }
 }

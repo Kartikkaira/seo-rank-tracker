@@ -6,7 +6,7 @@ const userSchema = new mongoose.Schema({
     password: {type: String, required: true},
     plan: {type: String, enum: ["free", "pro"], default: "free"},
     analysisCount: {type: Number, default: 0},
-    lastAnalysisData: {type: Data, default: null},
+    lastAnalysisData: {type: mongoose.Schema.Types.Mixed, default: null},
 }, {timestamps: true})
 
 const User = mongoose.model("User",userSchema)

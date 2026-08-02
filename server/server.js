@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import "dotenv/config";
 import connectDB from "./config/db.js";
+import authRouter from "./routes/authRoutes.js";
 import dns from "dns";
 
 dns.setServers(["1.1.1.1","8.8.8.8"]);

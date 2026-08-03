@@ -1,5 +1,5 @@
 import mongoose  from "mongoose";
-import { useId } from "react";
+
 
 const rankEntrySchema = new mongoose.Schema({
     date: {type: Date, required: true},
@@ -29,14 +29,14 @@ const keywordTrackingSchema = new mongoose.Schema({
     rankHistory: [rankEntrySchema],
     competitors: [competitorSchema],
     active: {type: Boolean, default: true},
-    lastChecked: {type: Data, default: null},
+    lastChecked: {type: Date, default: null},
     status: {type: String, enum: ["pending","checking","completed",
         "failed"],default: "pending" },
 
 }, {timestamps: true})
 
-keywordTrackingSchema.index({useId: 1,keyord: 1,domain: 1},{unique: true})
+keywordTrackingSchema.index({userId: 1,keyword: 1,domain: 1},{unique: true})
 
-const keywordTracking = mongoose.model("KeywordTracking", keywordTrackingSchema)
+const KeywordTracking = mongoose.model("KeywordTracking", keywordTrackingSchema)
 
-export default KeywordTrackinng;
+export default KeywordTracking;

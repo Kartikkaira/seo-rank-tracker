@@ -10,14 +10,14 @@ export const addKeyword = async(req,res) =>{
             //Extract domain from URL
         let domain;
         try{
-            const urlObj - new URL(url.startsWith("http")? url : `https://${url}`);
+            const urlObj = new URL(url.startsWith("http")? url : `https://${url}`);
             domain = urlObj.hostname.replace("www.","")
         } catch(error){
            return res.status(400).json({success: false,message:"Invalid URL format"});
         }
 
         //Check if already tracking this keyword+domain
-        const existing = await KeywordTrackinng.findOne({UserId: req.UserId,
+        const existing = await KeywordTracking.findOne({userId: req.userId,
             keyword: keyword.toLowerCase().trim(), domain});
         if(existing){
             return res.status(400).json({success: false,
@@ -25,10 +25,10 @@ export const addKeyword = async(req,res) =>{
         }
 
         //Create tracking entry
-        const tracking = awwait KeywordTrackinng.create({
-            iserId: req.UserId,
+        const tracking = await KeywordTracking.create({
+            userId: req.UserId,
             keyword: keyword.toLowerCase().trim(),
-            url: url.startsWith("http") ? url : `htpps://${url}`,
+            url: url.startsWith("http") ? url : `https://${url}`,
             domain,
             status: "checking"
         })

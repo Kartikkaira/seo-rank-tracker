@@ -1,4 +1,4 @@
-import KeywordTrackinng from "../models/keywordTracking.js";
+import KeywordTracking from "../models/keywordTracking.js";
 import { keywordTracking } from "../services/keywordTrackingService.js";
 
 //Add a keyword to track
@@ -27,7 +27,7 @@ export const addKeyword = async(req,res) =>{
 
         //Create tracking entry
         const tracking = await KeywordTracking.create({
-            userId: req.UserId,
+            userId: req.userId,
             keyword: keyword.toLowerCase().trim(),
             url: url.startsWith("http") ? url : `https://${url}`,
             domain,
@@ -58,9 +58,9 @@ export const getKeywords = async(req,res) =>{
 //Get single keyword with full history
 export const getKeyword = async(req,res) =>{
     try{
-        const keywords = await KeywordTracking.findOne({_id: req.params.id, userId: req.userId});
+        const tracking = await KeywordTracking.findOne({_id: req.params.id, userId: req.userId});
         if(!tracking) return res.status(404).json({success: false, message: "Keyword not found"});
-        res.json({success: true,keywords});
+        res.json({success: true,tracking});
 
     }catch(error){
         console.error("Get keyword error:",error.message);
@@ -71,7 +71,7 @@ export const getKeyword = async(req,res) =>{
 //Manually refresh a keyword ranking 
 export const refreshKeyword = async(req,res) =>{
     try{
-        const keywords = await KeywordTracking.findOne({_id: req.params.id, userId: req.userId});
+        const tracking = await KeywordTracking.findOne({_id: req.params.id, userId: req.userId});
         if(!tracking) return res.status(404).json({success: false, message: "Keyword tracking not found"});
         tracking.status = "checcking";
         await tracking.save();
@@ -87,7 +87,7 @@ export const refreshKeyword = async(req,res) =>{
 //Delete keyword tracking 
 export const deleteKeyword = async(req,res) =>{
     try{
-        const keywords = await KeywordTracking.findByIdAndDelete({_id: req.params.id, userId: req.userId});
+        const tracking = await KeywordTracking.findByIdAndDelete({_id: req.params.id, userId: req.userId});
         if(!tracking) return res.status(404).json({success: false, message: "Keyword tracking not found"});
         
         res.json({success: true, message: "Keyword tracking deleted"});
@@ -102,7 +102,7 @@ export const deleteKeyword = async(req,res) =>{
 //Toggle tracking active/inactive
 export const toggleTracking = async(req,res) =>{
     try{
-        const keywords = await KeywordTracking.findOne({_id: req.params.id, userId: req.userId});
+        const tracking = await KeywordTracking.findOne({_id: req.params.id, userId: req.userId});
         if(!tracking) return res.status(404).json({success: false, message: "Keyword tracking not found"});
         
         tracking.active = !tracking.active;

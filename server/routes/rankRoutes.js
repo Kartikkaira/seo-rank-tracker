@@ -1,7 +1,7 @@
 import express from "express";
 import auth from "../middleware/auth.js";
 import { addKeyword,getKeywords,getKeyword, refreshKeyword,
- toggleTracking, deleteKeyword} from "../controllers/rankController";
+ toggleTracking, deleteKeyword} from "../controllers/rankController.js";
 
 
 const rankRouter = express.Router();

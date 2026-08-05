@@ -32,8 +32,19 @@ export const addKeyword = async(req,res) =>{
             url: url.startsWith("http") ? url : `https://${url}`,
             domain,
             status: "checking"
-        })
+        });
         res.status(201).json({success: true,message:"Keyword tracking started",tracking});
+        console.log("✅ Document created:", tracking._id);
+
+keywordTracking(tracking)
+    .then(() => {
+        console.log("✅ keywordTracking FINISHED");
+    })
+    .catch((err) => {
+        console.error("❌ keywordTracking ERROR:", err);
+    });
+
+console.log("🚀 Background job started");
 
     }catch(error){
         console.error("Add keyword error:",error.message);
@@ -73,9 +84,9 @@ export const refreshKeyword = async(req,res) =>{
     try{
         const tracking = await KeywordTracking.findOne({_id: req.params.id, userId: req.userId});
         if(!tracking) return res.status(404).json({success: false, message: "Keyword tracking not found"});
-        tracking.status = "checcking";
+        tracking.status = "checking";
         await tracking.save();
-        res.json({success: true,keywords});
+        res.json({success: true,tracking});
         keywordTracking(tracking)
 
     }catch(error){

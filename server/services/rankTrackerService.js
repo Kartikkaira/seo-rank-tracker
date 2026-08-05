@@ -3,6 +3,7 @@ import Browserbase from "@browserbasehq/sdk";
 
 const bb = new Browserbase({
   apiKey: process.env.BROWSERBASE_API_KEY,
+
 });
 
 //Search Google for a keyword and extract ranking results for a target domain.
@@ -11,12 +12,15 @@ export async function rankTracker(keyword, targetDomain){
   try{
     //1.Initialize Browserbase Session & Connect Playwright
     const session = await bb.sessions.create({browserSettings: {blockAds: true}});
+    console.log("Browserbase session created");
     browser = await chromium.connectOverCDP(session.connectUrl)
+    console.log("Connected to browser");
     const page = browser.contexts()[0].pages()[0];
     page.setDefaultNavigationTimeout(45000);
 
     //2. Initial Google Visit & Consent Handling
     await page.goto ("https://www.google.com",{waitUntil: "networkidle"});
+    console.log("Google opened");
     try{
       const btn = await page.$('button[id="L2AGlb"], form[action*="consent"]')
       if(btn){
@@ -62,7 +66,7 @@ export async function rankTracker(keyword, targetDomain){
             if(!a || !a.href.startsWith("http") || a.href.includes('google.')) return null;
             let s = "",
             c = a.parentElement;
-            for(let j = 0; j < 6 && j++; c=c.parentElement){
+            for(let j = 0; j < 6 &&  j++ ; c=c.parentElement){
               const txt = c.innerText || "";
               if(txt.length > h3.innerText.length + 50){
                 s= (txt.split("\n ").find((l)=>l.length > 30 && 
@@ -96,29 +100,29 @@ export async function rankTracker(keyword, targetDomain){
       if(found) break;
       await page.waitForTimeout(2000 + Math.random() * 2000);
 
-      //6. Finalization: Close browser and extract competitors
-      await browser.close();
-      const competitors = allResults.filter((r)=>!r.domain.toLowerCase().includes(cleanTarget) && 
-      !cleanTarget.includes(r.domain.toLowerCase())).slice(0,10);
+    }  
+    //6. Finalization: Close browser and extract competitors
+    await browser.close();
+    const competitors = allResults.filter((r)=>!r.domain.toLowerCase().includes(cleanTarget) && 
+    !cleanTarget.includes(r.domain.toLowerCase())).slice(0,10);
 
-      return{
-        success: true,
-        data:{
-          keyword,
-          targetDomain,
-          position: found?.position || null,
-          page: found?.page || null,
-          title: found?.title || "",
-          snippet: found?.snippet || "",
-          competitors,
-          totalResultsScanned: allResults.length
+    return{
+      success: true,
+      data:{
+        keyword,
+        targetDomain,
+        position: found?.position || null,
+        page: found?.page || null,
+        title: found?.title || "",
+        snippet: found?.snippet || "",
+        competitors,
+        totalResultsScanned: allResults.length
 
-        }
       }
     }  
   }catch(error){ 
     console.error("Rank check error:",error.message);
-    if(browser) await browser.close.catch(()=>{})
+    if(browser) await browser.close().catch(()=>{})
       return {success: false, error: error.message}
   }
 }

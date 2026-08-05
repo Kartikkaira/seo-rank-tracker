@@ -6,11 +6,14 @@ import { addKeyword,getKeywords,getKeyword, refreshKeyword,
 
 const rankRouter = express.Router();
 
-rankRouter.post('/add', auth, addKeyword);
+rankRouter.post("/add", (req, res, next) => {
+    console.log("🔥 POST /api/rank/add HIT");
+    next();
+}, auth, addKeyword);
 rankRouter.get('/list', auth, getKeywords);
 rankRouter.get('/:id', auth, getKeyword);
-rankRouter.get('/:id/refresh', auth, refreshKeyword);
+rankRouter.post('/:id/refresh', auth, refreshKeyword);
 rankRouter.put('/:id/toggle', auth, toggleTracking);
-rankRouter.post('/:id', auth, deleteKeyword);
+rankRouter.delete('/:id', auth, deleteKeyword);
 
 export default rankRouter;

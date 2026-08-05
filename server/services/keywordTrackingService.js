@@ -1,55 +1,49 @@
 import { rankTracker } from "./rankTrackerService.js";
 
 export async function keywordTracking(tracking) {
-    try{
-        let result;
-        
-        //Try up to 2 times for reliability
-        for(let attempt = 1; attempt <= 2; attempt++){
-            result = await rankTracker(tracking.keyword, tracking.domain);
-            if(result.success && result.data.totalResultsScanned > 0) break;
-            if(attempt < 2) await new Promise((r)=> setTimeout(r, result.success ? 3000 : 5000))
+    console.log("========== keywordTracking START ==========");
+    console.log("Keyword:", tracking.keyword);
 
-        }
-        if(result.success){
-            const prev = tracking.currentPosition;
-            const today = new Date()
-            today.setHours(0,0,0,0);
-            tracking.currentPosition = result.data.position;
-            tracking.currentPage = result.data.page;
-            tracking.lastChecked = new Date();
-            tracking.competitors = result.data.competitors;
-            tracking.status = "completed";
+    try {
+        console.log("Calling rankTracker...");
 
-            //Update stats
-            tracking.positionChange = prev && result.data.position ? prev - result.data.position : 0;
-            if(result.data.position && (!tracking.bestPosition || result.data.position < tracking.bestPosition)){
+        const result = await rankTracker(tracking.keyword, tracking.domain);
 
-                tracking.bestPosition = result.data.position;
-            }
-            //Update history
-            const historyEntry = {
-                date: today,
-                position: result.data.position,
-                page: result.data.page,
-                title: result.data.title,
-                snippet: result.data.snippet,
-            }    
-            const idx = tracking.rankHistory.findIndex(entry => entry.date.toDateString() === today.toDateString());
-            if(idx >= 0) tracking.rankHistory[idx]=historyEntry;
-            else tracking.rankHistory.push(historyEntry)
-        }else{
+        console.log("rankTracker returned:");
+        console.log(result);
+
+        if (!result.success) {
+            console.log("Rank tracker failed");
             tracking.status = "failed";
+            await tracking.save();
+            return result;
         }
-        await tracking.save()
+
+        console.log("Updating MongoDB...");
+
+        tracking.status = "completed";
+        tracking.currentPosition = result.data.position;
+        tracking.currentPage = result.data.page;
+        tracking.lastChecked = new Date();
+        tracking.bestPosition = result.data.position;
+        tracking.competitors = result.data.competitors;
+
+        await tracking.save();
+
+        console.log("MongoDB updated!");
+
         return result;
 
-    }catch (error){
-        console.error("Rank update error:",error.message);
-        tracking.status = "failed";
-        await tracking.save().catch(() => {});
-        return{success: false, error: error.message}
+    } catch (err) {
+        console.log("ERROR INSIDE keywordTracking");
+        console.error(err);
 
+        tracking.status = "failed";
+        await tracking.save().catch(()=>{});
+
+        return {
+            success:false,
+            error:err.message
+        };
     }
-    
 }

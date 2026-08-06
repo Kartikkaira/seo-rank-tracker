@@ -25,14 +25,32 @@ export async function keywordTracking(tracking) {
         tracking.currentPosition = result.data.position;
         tracking.currentPage = result.data.page;
         tracking.lastChecked = new Date();
-        tracking.bestPosition = result.data.position;
+
+         // Update best position only if improved
+        if (
+            tracking.bestPosition === null ||
+            (result.data.position !== null &&
+            result.data.position < tracking.bestPosition)) {
+                tracking.bestPosition = result.data.position;
+        }
         tracking.competitors = result.data.competitors;
+
+        // Add a history entry
+        tracking.rankHistory.push({
+            date: new Date(),
+            position: result.data.position,
+            page: result.data.page,
+            title: result.data.title || "",
+            snippet: result.data.snippet || "",
+        });
 
         await tracking.save();
 
-        console.log("MongoDB updated!");
+        await tracking.save();
 
-        return result;
+        console.log("MongoDB updated!");    
+
+        return result;  
 
     } catch (err) {
         console.log("ERROR INSIDE keywordTracking");

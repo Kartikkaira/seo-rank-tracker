@@ -14,6 +14,9 @@ export async function scrapeUrl(url){
         browser = await chromium.connectOverCDP(session.connectUrl)
         const defaultContext = browser.contexts()[0];
         const page = defaultContext.pages()[0];
+        if (!page) {
+            page = await defaultContext.newPage();
+        }
         page.setDefaultNavigationTimeout(30000);
 
         const startTime = Date.now()
@@ -27,7 +30,10 @@ export async function scrapeUrl(url){
 
         }
         const loadTime = Date.now()-startTime;
-        await page.waitForTimeout(2000);
+        await Promise.race([
+            page.waitForLoadState("networkidle"),
+            page.waitForTimeout(5000)
+        ]);
 
         //Extract all SEO-relevant data from the rendered page
         const scrapedData = await page.evaluate(()=>{

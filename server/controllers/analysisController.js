@@ -41,24 +41,28 @@ export const analyzeUrl = async (req , res)=>{
                 return;
             }
             
-            //Step3: Save results
-            
+            // Step 3: Save results
+
             analysis.overallScore = aiResult.data.overallScore || 0;
             analysis.categories = aiResult.data.categories || {};
-            analysis.metaData = aiResult.data.metaData || {};
-            analysis.headings = aiResult.data.headings || {};
-            analysis.links = aiResult.data.links || {};
-            analysis.images = aiResult.data.images || {};
+
+            // Save scraped data    
+            analysis.metaData = scrapeResult.data.metaData || {};
+            analysis.headings = scrapeResult.data.headings || {};
+            analysis.links = scrapeResult.data.links || {};
+            analysis.images = scrapeResult.data.images || {};
+            analysis.loadTime = scrapeResult.data.loadTime || 0;
+            analysis.pageSize = scrapeResult.data.pageSize || 0;
+            analysis.wordCount = scrapeResult.data.wordCount || 0;
+
+            // Save AI analysis
             analysis.keywords = aiResult.data.keywords || [];
             analysis.issues = aiResult.data.issues || [];
-            analysis.loadTime = aiResult.data.loadTime || 0;
-            analysis.pageSize = aiResult.data.pageSize || 0;
-            analysis.wordCount = aiResult.data.wordCount || 0;
+
             analysis.status = "completed";
 
             await analysis.save();
-            
-            
+                       
 
         }catch(bgError){
             console.error("Background analysis error:",bgError.message);
@@ -66,10 +70,8 @@ export const analyzeUrl = async (req , res)=>{
                 analysis.status = "failed";
                 await analysis.save()
             }catch(saveError){
-
-
+                console.error("Failed to save failed status", saveError.message);     
             }
-            console.error("Failed to save failed status", saveError.message);
 
         }
 
@@ -104,7 +106,7 @@ export const getAnalyses = async (req , res) => {
         const limit = parseInt(req.query.limit) || 10;
         const skip = (page-1)*limit;
 
-        const analyses = await Analysis.findOne({_id: req.params.id, userId: req.userId}).sort
+        const analyses = await Analysis.find({ userId: req.userId }).sort
         ({createdAt: -1}).skip(skip).limit(limit).select("-issues -keywords");
         
         const total = await Analysis.countDocuments({userId: req.userId})
@@ -120,7 +122,7 @@ export const getAnalyses = async (req , res) => {
 //Delete analysis 
 export const deleteAnalysis = async (req , res) => {
     try{
-        await Analysis.findByIdAndDelete({_id: req.params.id, userId: req.userId})
+        await Analysis.findOneAndDelete({_id: req.params.id, userId: req.userId})
 
         res.json({success: true, message: "Analysis deleted"});
     }catch(error){

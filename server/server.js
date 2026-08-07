@@ -6,6 +6,7 @@ import authRouter from "./routes/authRoutes.js";
 import dns from "dns";
 import rankRouter from "./routes/rankRoutes.js";
 import analysisRouter from "./routes/analysisRoutes.js";
+import { startRankTrackingCron } from "./cron/rankTrackingCron.js";
 
 dns.setServers(["1.1.1.1","8.8.8.8"]);
 
@@ -20,6 +21,9 @@ app.get('/', (req , res)=> res.send("Server is running"))
 app.use("/api/auth", authRouter)
 app.use("/api/rank",rankRouter)
 app.use('/api/analysis',analysisRouter)
+
+//Start cron jobs
+startRankTrackingCron()
 
 const PORT = process.env.PORT || 5000;
 

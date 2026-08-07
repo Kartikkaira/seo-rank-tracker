@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router-dom";
 import ScoreGauge from "../components/ScoreGauge";
 import IssueCard from "../components/IssueCard";
 import { ArrowLeft, Globe, Clock, FileText, Image, Link2, Heading, Tag, AlertCircle, ExternalLink, Type, Search } from "lucide-react";
-import { dummyWebsiteAnalysis } from "../assets/assets";
+import { useApp } from "../context/AppContext";
 
 interface AnalysisData {
     _id: string;
@@ -56,17 +56,30 @@ interface AnalysisData {
 }
 
 export default function Report() {
+    const {api} = useApp()
     const { id } = useParams();
     const [analysis, setAnalysis] = useState<AnalysisData | null>(null);
     const [loading, setLoading] = useState(true);
-    const [error] = useState("");
+    const [error,setError] = useState("");
     const [activeTab, setActiveTab] = useState("overview");
 
     const fetchAnalysis = async () => {
-        setTimeout(() => {
-            setAnalysis(dummyWebsiteAnalysis);
-            setLoading(false);
-        }, 1500);
+        try{
+            const res = await api.get(`/api/analysis/${id}`);
+            if(res.data.success){
+                if(res.data.analysis.status === "processing"){
+                    //Poll for completion
+                    setTimeout(fetchAnalysis, 2000);
+                    return
+                }
+                setAnalysis(res.data.analysis)
+            }else{
+                setError("Analysis not found")
+            }
+        }catch{
+            setError("Failed to load analysis")
+        }
+        setLoading(false)
     };
 
     const getScoreClass = (s: number) => {
@@ -136,6 +149,13 @@ export default function Report() {
     const criticalCount = analysis.issues.filter((i) => i.severity === "critical").length;
     const warningCount = analysis.issues.filter((i) => i.severity === "warning").length;
     const infoCount = analysis.issues.filter((i) => i.severity === "info").length;
+    let hostname = "Unknown URL";
+
+    try {
+        hostname = new URL(analysis.url).hostname;
+    } catch {
+        hostname = analysis.url || "Unknown URL";
+    }
 
     return (
         <div className="min-h-screen pt-16 md:pt-24 bg-background">
@@ -148,7 +168,7 @@ export default function Report() {
                     </Link>
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                         <div className="flex-1 min-w-0">
-                            <h1 className="text-2xl font-medium text-foreground truncate">{new URL(analysis.url).hostname}</h1>
+                            <h1 className="text-2xl font-medium text-foreground truncate"> {hostname}</h1>
                             <div className="flex items-center gap-3 mt-1">
                                 <a href={analysis.url} target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-primary truncate flex items-center gap-1 transition-colors">
                                     {analysis.url}

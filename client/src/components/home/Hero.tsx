@@ -22,9 +22,9 @@ export default function Hero() {
                 Powered by BrowserBase & Gemini AI
             </div>
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-medium leading-tight mb-6 text-foreground">
-                Analyze & Boost Your <span className="gradient-text dm-serif">SEO Rankings</span>
+                Rank Higher. <span className="gradient-text dm-serif">Grow Faster.</span>
             </h1>
-            <p className="text-sm  text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">Get instant AI-powered SEO audits for any website. Uncover hidden issues, optimize performance, and outrank your competition.</p>
+            <p className="text-sm  text-muted-foreground max-w-xl mx-auto mb-10 leading-relaxed">Get instant AI-powered SEO audits and actionable insights to improve rankings, fix issues, and grow organic traffic.</p>
 
             {/* URL Input Bar */}
             <form onSubmit={handleQuickAnalyze} className="max-w-2xl mx-auto relative">
@@ -41,8 +41,7 @@ export default function Hero() {
                 </div>
             </form>
 
-            <p className="text-muted-foreground text-sm mt-6 ">Free — No credit card required • 5 analyses per day</p>
-
+            
             {/* Animated Wave */}
             <div className="absolute bottom-0 left-0 w-full overflow-hidden pointer-events-none -z-1">
                 <HomeWave />

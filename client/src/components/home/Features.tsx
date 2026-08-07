@@ -8,9 +8,9 @@ export default function Features() {
             <div className="max-w-6xl mx-auto flex flex-col items-center justify-center px-4 ">
                 <div className="text-center mb-14">
                     <h2 className="text-3xl sm:text-4xl font-semibold mb-8 text-foreground">
-                        Everything You Need to <span className="gradient-text">Rank Higher</span>
+                       Analyze, Optimize, Track, and <span className="gradient-text">Rank Higher</span>
                     </h2>
-                    <p className="text-muted-foreground max-w-lg mx-auto">Comprehensive SEO analysis powered by real browser rendering and artificial intelligence.</p>
+                    <p className="text-muted-foreground max-w-lg mx-auto">AI-powered SEO insights, keyword tracking, and website optimization in one platform.</p>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-7">
                     {homeFeaturesData.map((f: any) => (

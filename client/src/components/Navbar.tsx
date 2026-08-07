@@ -1,6 +1,6 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
-import { Search, BarChart3, History, LogOut, Menu, X, Target, Sun, Moon, ChartNoAxesColumnIcon } from "lucide-react";
+import { Search, BarChart3, History, LogOut, Menu, X, Target } from "lucide-react";
 import { useState } from "react";
 import {useApp} from "../context/AppContext";
 
@@ -30,10 +30,16 @@ export default function Navbar() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6">
                 <div className="flex items-center justify-between h-16">
                     {/* Logo */}
-                    <Link to="/" className="flex items-center gap-2 group">
-                        <ChartNoAxesColumnIcon />
-                        <span className="text-xl tracking-tight text-foreground">Rank Pilot</span>
-                    </Link>
+                    <Link to="/" className="flex items-center gap-4 group">
+  <img
+    src="/Trayk.png"
+    alt="Trayk Logo"
+    className="h-16 w-auto object-contain"
+  />
+  <span className="text-3xl font-bold tracking-tight text-foreground">
+    Trayk
+  </span>
+</Link>
 
                     {/* Desktop nav */}
                     {user && (
@@ -49,9 +55,7 @@ export default function Navbar() {
 
                     {/* Right side */}
                     <div className="hidden md:flex items-center gap-3">
-                        <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-full transition-colors flex items-center justify-center" aria-label="Toggle theme">
-                            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-                        </button>
+                        
 
                         {user ? (
                             <>
@@ -81,9 +85,7 @@ export default function Navbar() {
 
                     {/* Mobile toggle container */}
                     <div className="flex items-center gap-2 md:hidden">
-                        <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-full transition-colors">
-                            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-                        </button>
+                        
                         <button className="text-muted-foreground hover:text-foreground p-2" onClick={() => setMobileOpen(!mobileOpen)}>
                             {mobileOpen ? <X size={24} /> : <Menu size={24} />}
                         </button>

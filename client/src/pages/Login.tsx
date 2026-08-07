@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Mail, Lock, Loader2, ChartNoAxesColumnIcon, User2Icon } from "lucide-react";
+import { Mail, Lock, Loader2, User2Icon } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import toast from "react-hot-toast";
 
@@ -40,10 +40,16 @@ export default function Login({ state }: { state: string }) {
             <div className="w-full max-w-md">
                 {/* Logo */}
                 <div className="text-center mb-8">
-                    <Link to="/" className="flex items-center justify-center gap-2 group mb-10">
-                        <ChartNoAxesColumnIcon />
-                        <span className="text-xl tracking-tight text-foreground">Rank Pilot</span>
-                    </Link>
+                    <Link to="/" className="flex items-center justify-center gap-3 group mb-10">
+  <img
+    src="/Trayk.png"
+    alt="Trayk"
+    className="h-14 w-auto object-contain"
+  />
+  <span className="text-2xl font-semibold tracking-tight text-foreground">
+    Trayk
+  </span>
+</Link>
                 </div>
 
                 {/* Form Card */}
@@ -51,7 +57,7 @@ export default function Login({ state }: { state: string }) {
                     <form onSubmit={handleSubmit} className="space-y-5">
                         <div className="text-center py-5">
                             <h1 className="text-2xl text-foreground">Welcome back</h1>
-                            <p className="text-muted-foreground text-sm mt-1">{isLoginState ? "Sign in to your" : "Create an"} Rank Pilot account</p>
+                            <p className="text-muted-foreground text-sm mt-1">{isLoginState ? "Sign in to your" : "Create an"} Trayk account</p>
                         </div>
 
                         {!isLoginState && (

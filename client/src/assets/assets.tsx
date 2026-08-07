@@ -55,24 +55,7 @@ export const homeHowItWorksData = [
     },
 ];
 
-export const homefooterLinks = [
-    {
-        title: "Product",
-        links: ["Features", "Pricing", "API", "Browser Extension"],
-    },
-    {
-        title: "Resources",
-        links: ["Documentation", "Blog", "SEO Guide", "Support"],
-    },
-    {
-        title: "Company",
-        links: ["About Us", "Careers", "Contact", "Press"],
-    },
-    {
-        title: "Legal",
-        links: ["Privacy Policy", "Terms of Service", "Cookie Policy"],
-    },
-];
+
 
 export const HomeWave = () => (
     <svg className="w-full h-[15vh] min-h-[60px] max-h-[120px]" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shapeRendering="auto">

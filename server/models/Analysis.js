@@ -56,6 +56,10 @@ const analysisSchema = new mongoose.Schema({
             density: Number,
         },
     ],
+    error: {
+        type: String,
+        default: ""
+    },
     issues: [issueSchema],
     loadTime: {type: Number,default: 0}, 
     pageSize: {type: Number,default: 0}, 

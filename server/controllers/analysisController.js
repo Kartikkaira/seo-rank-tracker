@@ -25,21 +25,28 @@ export const analyzeUrl = async (req , res)=>{
         try{
             //Step1: Scrape the URL with BrowserBase
             const scrapeResult = await scrapeUrl(validUrl.href)
+if (!scrapeResult.success) {
+    console.error("SCRAPING FAILED:", scrapeResult.error);
 
-            if(!scrapeResult.success){
-                analysis.status = "failed";
-                await analysis.save();
-                return;
-            }
+    analysis.status = "failed";
+    analysis.error = scrapeResult.error;
+
+    await analysis.save();
+    return;
+}
 
             //Step2: Analyze with Gemini AI
             const aiResult = await analyzeSeoData(scrapeResult.data)
 
-            if(!aiResult.success){
-                analysis.status = "failed";
-                await analysis.save()
-                return;
-            }
+            if (!aiResult.success) {
+    console.error("GEMINI FAILED:", aiResult.error);
+
+    analysis.status = "failed";
+    analysis.error = aiResult.error;
+
+    await analysis.save();
+    return;
+}
             
             // Step 3: Save results
 
@@ -64,16 +71,18 @@ export const analyzeUrl = async (req , res)=>{
             await analysis.save();
                        
 
-        }catch(bgError){
-            console.error("Background analysis error:",bgError.message);
-            try{
-                analysis.status = "failed";
-                await analysis.save()
-            }catch(saveError){
-                console.error("Failed to save failed status", saveError.message);     
-            }
+        }catch (bgError) {
+    console.error("BACKGROUND ANALYSIS ERROR:", bgError);
 
-        }
+    try {
+        analysis.status = "failed";
+        analysis.error = bgError.message;
+
+        await analysis.save();
+    } catch (saveError) {
+        console.error("Failed to save failed status:", saveError);
+    }
+}
 
     }catch(error){
         console.error("Analyze URL error: ", error.message);

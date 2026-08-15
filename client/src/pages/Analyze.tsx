@@ -70,17 +70,36 @@ export default function Analyze() {
                             setCurrentStep(3)
                         setTimeout(()=> navigate(`/report/${id}`),1000)
                     }
-                    else if(analysis.status === "failed"){
-                        if(pollRef.current) clearInterval(pollRef.current)
-                            setError("Analysis failed. The AI model might be down")
-                        setAnalyzing(false)
-                    }else{
+                    else if (analysis.status === "failed") {
+    if (pollRef.current) clearInterval(pollRef.current);
+
+    console.error("REAL ANALYSIS ERROR:", analysis.error);
+
+    setError(
+        analysis.error ||
+        "Analysis failed. Check the backend logs."
+    );
+
+    setAnalyzing(false);
+}else{
                         //Skill processing -advance visual steps
                         if(attempts > 5) setCurrentStep(2)
                     }
-                }catch(error){
-                    //Ignore polling errors
-                }
+                }catch (error: any) {
+    console.error("POLLING ERROR:", error);
+
+    setError(
+        error.response?.data?.message ||
+        error.message ||
+        "Failed to check analysis status"
+    );
+
+    setAnalyzing(false);
+
+    if (pollRef.current) {
+        clearInterval(pollRef.current);
+    }
+}
             },2000)
 
         }catch(err: any){
